@@ -28,11 +28,11 @@ Dựa trên mã nguồn, dự án chia thành 3 phần chính (bạn nên lưu t
 
 - core.py: Chứa logic cốt lõi (Block, Transaction, Wallet, thuật toán Merkle, mã hóa Target).
 
-- server.py: Khởi chạy node P2P, quản lý trạng thái blockchain, API Flask, và tiến trình đào coin.
+- miner.py: Khởi chạy node P2P, quản lý trạng thái blockchain, API Flask, và tiến trình đào coin.
 
 - wallet.py: Giao diện người dùng dạng dòng lệnh để thao tác với ví.
 
-- node_ips.json: Lưu danh sách các host server cứng
+- node_ips.json: Lưu danh sách các host miner cứng
 
 - requirements.txt: Chứa các thư viện phụ thuộc.
 
@@ -53,7 +53,7 @@ pip install -r requirements.txt
 (Nội dung requirements.txt: ecdsa>=0.9, flask>=3.1, requests>=2.32)
 
 ## 🛠 Hướng dẫn Sử dụng
-1. Khởi chạy Node mạng (Server / Miner)
+1. Khởi chạy Node mạng (Miner)
 
 Mỗi node cần có một danh sách các IP của node khác để kết nối. Bạn hãy tạo một file node_ips.json (ví dụ: ["http://127.0.0.1:5001"]). Nếu chạy node đầu tiên, file này có thể để trống [].
 
@@ -61,7 +61,7 @@ Mô hình mạng ngang hàng cần có một danh sách các địa chỉ cứng
 
 Chạy node trên một port cụ thể (mặc định là 5000):
 ```bash
-python server.py 5000
+python miner.py 5000
 ```
 
 Lần đầu tiên chạy, hệ thống sẽ tự động tạo một ví (my_wallet.json) và khởi tạo Genesis Block (nếu chưa có node nào khác).
@@ -69,9 +69,9 @@ Lần đầu tiên chạy, hệ thống sẽ tự động tạo một ví (my_wa
 Cách chạy nhiều node trên cùng một máy (để test P2P):
 Mở các terminal khác nhau và chạy:
 
-- Terminal 1: python server.py 5000
+- Terminal 1: python miner.py 5000
 
-- Terminal 2: python server.py 5001
+- Terminal 2: python miner.py 5001
 
 2. Sử dụng Ví tương tác (CLI)
 
