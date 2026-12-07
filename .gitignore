@@ -3,3 +3,4 @@ my_wallet.json
 chain.json
 client
 __pycache__
+.venv
