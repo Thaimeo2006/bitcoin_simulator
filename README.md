@@ -1,108 +1,105 @@
 # 🪙 Python Bitcoin Simulator
 
-Một dự án mô phỏng mạng lưới Blockchain và tiền điện tử (tương tự Bitcoin) được viết hoàn toàn bằng Python. Dự án này phục vụ mục đích giáo dục, giúp hiểu rõ hơn về các cơ chế cốt lõi của một hệ thống tiền điện tử phi tập trung, bao gồm mã hóa, đồng thuận Proof-of-Work (PoW), kiến trúc mạng ngang hàng (P2P), và quản lý ví.
+A Bitcoin-inspired blockchain and cryptocurrency network simulator written entirely in Python. This project is designed for educational purposes to demonstrate the core mechanisms of a decentralized cryptocurrency system, including elliptic-curve cryptography, Proof-of-Work (PoW) consensus, peer-to-peer (P2P) networking, and wallet management.
 
-## ✨ Tính năng nổi bật
+## ✨ Features
 
-**Mật mã học & Ví (Wallet)**: Tạo cặp khóa Công khai/Bí mật (Public/Private Keys) bằng thuật toán đường cong elliptic chuẩn SECP256k1 (thông qua thư viện ecdsa).
+- **Cryptography & Wallets**: Generates SECP256k1 public/private key pairs using the `ecdsa` library with DER-encoded signatures and SHA-256 hashing.
+- **Transactions**: Creates, signs, and verifies peer-to-peer transactions, prevents duplicate `txid`s, validates sender balances across both the confirmed chain and the mempool, and supports coinbase reward transactions (`50` coins per block) for miners.
+- **Mining & Blocks**:
+  - Proof-of-Work consensus (searching for a valid 32-bit `nonce` below the difficulty target).
+  - Merkle root calculation over block transactions.
+  - Automatic difficulty target adjustment (`adjust_target`) every `2016` blocks based on block timestamps (using a lower initial genesis target `2000ffff` for local simulation).
+- **Peer-to-Peer (P2P) Network**:
+  - Uses Flask to expose HTTP API endpoints for node-to-node and wallet-to-node communication.
+  - Synchronizes blockchain state on startup and resolves chain conflicts using the **Longest Chain Rule**.
+  - Broadcasts new transactions (mempool) and newly mined blocks to peer nodes concurrently using threads.
+  - Runs the HTTP listener and mining loop in parallel via Python `multiprocessing`, interrupting active mining when a valid block is received from the network.
+- **Interactive CLI Wallet**: Command-line interface (`wallet.py`) to inspect the blockchain, view your wallet address, check balances, and create/broadcast transactions.
 
-**Giao dịch (Transactions)**: Tạo, ký số và xác minh các giao dịch. Hỗ trợ giao dịch phần thưởng (Coinbase transaction) cho thợ đào.
+## 📁 Project Structure
 
-**Khai thác & Khối (Mining & Blocks)**: Thuật toán đồng thuận Proof-of-Work (Tìm Nonce): Tính toán Merkle Root cho danh sách giao dịch; tự động điều chỉnh độ khó (Target Adjustment) dựa trên thời gian tạo khối.
+- `core.py`: Core blockchain primitives (`Wallet`, `Transaction`, `Block`), Merkle tree computation, and compact target encoding/decoding (`target_to_num`, `num_to_target`).
+- `miner.py`: P2P node server, Flask HTTP API, blockchain & mempool state management, conflict resolution, mining process, and state persistence (`chain.json`, `my_wallet.json`).
+- `wallet.py`: Interactive CLI wallet client for querying nodes and sending transactions.
+- `node_ips.json`: JSON list of peer node URLs (e.g., `["http://127.0.0.1:5000"]`).
+- `requirement.txt`: Python package dependencies (`ecdsa>=0.9`, `flask>=3.1`, `requests>=2.32`).
+- `report.pdf`: Project report.
 
-**Mạng ngang hàng (P2P Network)**:
+## 🚀 Installation
 
-- Sử dụng Flask để tạo các node giao tiếp qua HTTP API.
-
-- Đồng bộ hóa chuỗi khối (Blockchain) và giải quyết xung đột (Quy tắc chuỗi dài nhất - Longest Chain Rule).
-
-- Phát sóng (Broadcast) giao dịch và khối mới tới các node khác trong mạng (Mempool).
-
-- Chạy song song quá trình Lắng nghe mạng (Listen) và Đào coin (Mine) bằng multiprocessing.
-
-**Giao diện dòng lệnh (CLI Wallet)**: Tương tác với mạng lưới dễ dàng để kiểm tra số dư, xem chuỗi khối, và gửi tiền.
-
-## 📁 Cấu trúc dự án
-
-Dựa trên mã nguồn, dự án chia thành 3 phần chính (bạn nên lưu thành các file riêng biệt):
-
-- core.py: Chứa logic cốt lõi (Block, Transaction, Wallet, thuật toán Merkle, mã hóa Target).
-
-- miner.py: Khởi chạy node P2P, quản lý trạng thái blockchain, API Flask, và tiến trình đào coin.
-
-- wallet.py: Giao diện người dùng dạng dòng lệnh để thao tác với ví.
-
-- node_ips.json: Lưu danh sách các host miner cứng
-
-- requirements.txt: Chứa các thư viện phụ thuộc.
-
-## 🚀 Hướng dẫn Cài đặt
-
-1. Clone kho lưu trữ này về máy:
+1. Clone this repository:
 
 ```bash
-git clone https://github.com/Thaimeo2006/ATTT.git
-cd ATTT
+git clone https://github.com/Thaimeo2006/bitcoin_simulator.git
+cd bitcoin_simulator
 ```
 
-2. Cài đặt các thư viện yêu cầu:
-Đảm bảo bạn đang sử dụng Python 3.x. Khuyến nghị sử dụng môi trường ảo (virtual environment).
+2. Install the required dependencies (Python 3.x recommended inside a virtual environment):
+
 ```bash
-pip install -r requirements.txt
+pip install -r requirement.txt
 ```
-(Nội dung requirements.txt: ecdsa>=0.9, flask>=3.1, requests>=2.32)
 
-## 🛠 Hướng dẫn Sử dụng
-1. Khởi chạy Node mạng (Miner)
+## 🛠 Usage
 
-Mỗi node cần có một danh sách các IP của node khác để kết nối. Bạn hãy tạo một file node_ips.json (ví dụ: ["http://127.0.0.1:5001"]). Nếu chạy node đầu tiên, file này có thể để trống [].
+### 1. Start a Miner Node
 
-Mô hình mạng ngang hàng cần có một danh sách các địa chỉ cứng để phục vụ nhu cầu kết nối cho các node mới. Bạn hãy chỉnh sửa file node_ips.json với các host phù hợp.
+Each node uses `node_ips.json` to discover peers in the network (for example, `["http://127.0.0.1:5001"]`). If you are running a single standalone node, you can leave it as `[]` or omit it.
 
-Chạy node trên một port cụ thể (mặc định là 5000):
+Start a node on a specified port (default is `5000`):
+
 ```bash
 python miner.py 5000
 ```
 
-Lần đầu tiên chạy, hệ thống sẽ tự động tạo một ví (my_wallet.json) và khởi tạo Genesis Block (nếu chưa có node nào khác).
+On the first run, the node automatically creates a wallet file (`my_wallet.json`) and, if no running peer or saved `chain.json` is found, mines the Genesis Block. Pressing `Ctrl+C` cleanly shuts down the node and saves the current chain and target to `chain.json`.
 
-Cách chạy nhiều node trên cùng một máy (để test P2P):
-Mở các terminal khác nhau và chạy:
+**Running multiple nodes locally (to test P2P):**
 
-- Terminal 1: python miner.py 5000
+Run separate working directories (or machines) with `node_ips.json` pointing each node to the other's address and port, for example:
+- Node 1: `python miner.py 5000` (with `node_ips.json` containing `["http://127.0.0.1:5001"]`)
+- Node 2: `python miner.py 5001` (with `node_ips.json` containing `["http://127.0.0.1:5000"]`)
 
-- Terminal 2: python miner.py 5001
+### 2. Use the Interactive CLI Wallet
 
-2. Sử dụng Ví tương tác (CLI)
+Ensure `node_ips.json` contains at least one active node URL (e.g., `["http://127.0.0.1:5000"]`), then open a new terminal and run:
 
-Khi mạng lưới (hoặc ít nhất 1 node) đang hoạt động, mở một terminal mới và khởi chạy ví:
-```Bash
+```bash
 python wallet.py
 ```
 
-Menu tương tác sẽ hiện ra:
-```Plaintext
+The interactive menu will appear:
+
+```plaintext
 BLOCKCHAIN CLI WALLET
 ...
 Make a choice by enter the number...
-1. Check the current chain (Xem thông tin blockchain hiện tại)
-2. Show your balance (Kiểm tra số dư)
-3. Make new transaction (Tạo giao dịch gửi coin)
-4. Exit (Thoát)
+1. Check the current chain
+2. Show your public key
+3. Show your balance
+4. Make new transaction
+5. Exit
 ```
 
-Ghi chú khi gửi giao dịch:
+**Notes when sending a transaction:**
+- Copy the recipient's wallet address (the hex-encoded public key printed by option `2` or on startup).
+- Enter an integer (`int`) transaction amount.
+- The transaction is added to the node's mempool, broadcast to peers, and triggers mining (miners wait for at least one transaction in the mempool before mining a new block). Balances update immediately in queries as `chain + mempool` balance and are confirmed once included in a mined block.
 
-- Bạn cần copy địa chỉ ví (chuỗi Public Key dạng hex) của người nhận.
+## 🌐 Node HTTP API Endpoints
 
-- Nhập số tiền nguyên (int).
+`miner.py` exposes the following Flask endpoints:
 
-- Giao dịch sẽ được đưa vào Mempool, được phát sóng (broadcast), và sẽ hiển thị trừ/cộng tiền sau khi được một thợ đào (miner) đóng gói vào khối mới.
+- `GET /receive_chain` — Returns the node's current `target` and full `chain`.
+- `POST /get_new_block` — Validates and appends a mined block from a peer, or triggers Longest Chain conflict resolution.
+- `POST /make_new_transaction` — Validates a transaction's signature, `txid`, and sender balance, adds it to the mempool, and broadcasts it to peers.
+- `GET /balance/<public_key>` — Returns the combined confirmed and mempool balance for a given hex public key.
 
-## ⚠️ Lưu ý (Disclaimer)
+## ⚠️ Disclaimer
 
-Đây là một dự án mô phỏng phục vụ hoàn toàn cho mục đích giáo dục và nghiên cứu. Thuật toán mạng (HTTP API thay vì TCP Sockets thuần), quy trình lưu trữ (Lưu ra file JSON), và cơ chế mã hóa mật khẩu chưa được tối ưu hóa cho môi trường sản xuất thực tế. Tuyệt đối không sử dụng mã nguồn này để lưu trữ giá trị tài sản thật.
+This is a simulation project built strictly for educational and research purposes. Its networking layer (HTTP API instead of raw TCP sockets), local persistence (unencrypted JSON files for `my_wallet.json` and `chain.json`), and Flask debug mode are **not** hardened or suitable for production use. Do not use this codebase to store or transact real assets.
 
-## 🤝 Đóng góp
+## 🤝 Contributing
 
-Mọi đóng góp, báo lỗi (issues) hay pull requests đều được chào đón để làm cho dự án này trở thành một tài liệu học tập tốt hơn.
+Contributions, issue reports, and pull requests are welcome to help make this project a better learning resource.
